@@ -63,6 +63,10 @@ wallabag entry show <id>
 # Save a URL
 wallabag entry create <url>
 
+# Save with caller-supplied HTML (e.g. paywalled articles Wallabag cannot fetch)
+wallabag entry create <url> --title "Title" --content-file article.html --tags a,b --archived
+cat article.html | wallabag entry create <url> --title "Title" --content-file -
+
 # Archive / Star
 wallabag entry archive <id>
 wallabag entry unarchive <id>

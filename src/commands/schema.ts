@@ -24,9 +24,13 @@ const SCHEMA = {
         },
       },
       create: {
-        description: "Save URL to Wallabag",
+        description: "Save URL to Wallabag (optionally with HTML content supplied by the caller)",
         args: ["<url>"],
         options: {
+          "--title": { type: "string", description: "Entry title (required with --content-file)" },
+          "--content-file": { type: "string", description: "Path to an HTML file saved as the entry content ('-' reads stdin)" },
+          "--tags": { type: "string", description: "Comma-separated tags" },
+          "--archived": { type: "boolean", description: "Create the entry as archived" },
           "--json": { type: "boolean", description: "Output as JSON" },
         },
       },

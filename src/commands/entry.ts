@@ -4,6 +4,7 @@ import {
   getEntries,
   getEntry,
   createEntry,
+  type CreateEntryData,
   patchEntry,
   deleteEntry,
 } from "../client.js";
@@ -17,6 +18,9 @@ interface EntryFlags {
   page?: number;
   json?: boolean;
   yes?: boolean;
+  title?: string;
+  contentFile?: string;
+  tags?: string;
 }
 
 function parseEntryFlags(args: string[]): EntryFlags {
@@ -40,6 +44,15 @@ function parseEntryFlags(args: string[]): EntryFlags {
         break;
       case "--yes":
         flags.yes = true;
+        break;
+      case "--title":
+        flags.title = args[++i];
+        break;
+      case "--content-file":
+        flags.contentFile = args[++i];
+        break;
+      case "--tags":
+        flags.tags = args[++i];
         break;
     }
   }
@@ -132,9 +145,23 @@ export async function entryCommand(
 
     case "create": {
       const url = positional[0];
-      if (!url) throw new CliError("INVALID_ARG", "URL is required", "Usage: wallabag entry create <url>");
+      if (!url) throw new CliError("INVALID_ARG", "URL is required", "Usage: wallabag entry create <url> [--title <title>] [--content-file <path|->] [--tags a,b] [--archived]");
 
-      const entry = await createEntry(config, token, url);
+      const data: CreateEntryData = {};
+      if (flags.title) data.title = flags.title;
+      if (flags.tags) data.tags = flags.tags;
+      if (flags.archived) data.archive = 1;
+      if (flags.contentFile) {
+        // 本文を渡すと Wallabag はサーバ側の取得をせず、この HTML を保存する。paywall の記事向け
+        const html = flags.contentFile === "-"
+          ? await Bun.stdin.text()
+          : await Bun.file(flags.contentFile).text();
+        if (!html.trim()) throw new CliError("INVALID_ARG", "Content is empty", "Usage: wallabag entry create <url> --title <title> --content-file <path|->");
+        if (!flags.title) throw new CliError("INVALID_ARG", "--title is required with --content-file", "Usage: wallabag entry create <url> --title <title> --content-file <path|->");
+        data.content = html;
+      }
+
+      const entry = await createEntry(config, token, url, data);
 
       if (flags.json) {
         process.stdout.write(formatJson(entry) + "\n");
