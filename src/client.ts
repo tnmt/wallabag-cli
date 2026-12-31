@@ -130,10 +130,18 @@ export async function getEntry(
   return res.json();
 }
 
+export interface CreateEntryData {
+  title?: string;
+  content?: string;
+  tags?: string;
+  archive?: 0 | 1;
+}
+
 export async function createEntry(
   config: Config,
   token: string,
-  url: string
+  url: string,
+  data: CreateEntryData = {}
 ): Promise<WallabagEntry> {
   const res = await fetch(`${baseUrl(config)}/api/entries.json`, {
     method: "POST",
@@ -141,7 +149,7 @@ export async function createEntry(
       ...authHeaders(token),
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ url }),
+    body: JSON.stringify({ url, ...data }),
   });
   if (!res.ok) throw new Error(`Wallabag createEntry failed: ${res.status}`);
   return res.json();
